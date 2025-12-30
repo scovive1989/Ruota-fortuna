@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>La Ruota dei Livelli</title>
+    <style>
+        :root {
+            --bg-color: #004d40;
+            --cell-bg: #00695c;
+            --cell-active: #ffffff;
+            --accent: #ffeb3b;
+            --text-dark: #263238;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; background: var(--bg-color); color: white; overflow: hidden;
+            display: flex; flex-direction: column; height: 100vh;
+        }
+
+        /* Gestione Pagine */
+        .page { display: none; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: env(safe-area-inset-top) 20px 20px 20px; box-sizing: border-box; }
+        .active { display: flex; }
+
+        /* MENU */
+        #search-bar {
+            width: 90%; max-width: 350px; padding: 15px; margin: 20px 0;
+            border-radius: 12px; border: none; font-size: 1rem; outline: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .levels-container { 
+            width: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+            padding-bottom: 40px;
+        }
+
+        .menu-btn {
+            width: 90%; max-width: 350px; padding: 20px; background: var(--accent);
+            color: var(--bg-color); border: none; border-radius: 15px;
+            font-size: 1.1rem; font-weight: bold; box-shadow: 0 4px #c4a700;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* GIOCO */
+        .game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid white; color: white; padding: 8px 15px; border-radius: 8px; }
+
+        #board { 
+            display: flex; flex-wrap: wrap; justify-content: center; 
+            gap: 35px 15px; /* Spazio verticale tra righe e orizzontale tra parole */
+            width: 100%; margin: 30px 0; overflow-y: auto;
+        }
+
+        .word { display: flex; gap: 5px; white-space: nowrap; }
+
+        .cell { 
+            width: 32px; height: 45px; background: var(--cell-bg); border: 2px solid #00332c;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: bold; border-radius: 5px;
+            color: transparent; /* Nasconde la lettera inizialmente */
+            transition: background 0.3s, color 0.3s, transform 0.3s;
+        }
+
+        .cell.revealed { 
+            background: var(--cell-active) !important; 
+            color: var(--text-dark) !important; 
+            transform: scale(1.05);
+            border-color: #fff;
+        }
+
+        /* TASTIERA */
+        #keyboard { 
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; 
+            width: 100%; max-width: 450px; margin-top: auto; padding-bottom: 20px;
+        }
+
+        .key { 
+            padding: 15px 0; background: #cfd8dc; border: none; border-radius: 8px; 
+            font-weight: bold; color: var(--text-dark); font-size: 1.1rem;
+        }
+        .key:disabled { opacity: 0.3; background: #546e7a; color: white; }
+
+        #msg { height: 30px; margin-bottom: 10px; font-weight: bold; color: var(--accent); text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="menu-page" class="page active">
+        <h1 style="color: var(--accent); margin-top: 20px;">I MIEI LIVELLI</h1>
+        <input type="text" id="search-bar" placeholder="🔍 Cerca categoria..." onkeyup="filtraLivelli()">
+        <div class="levels-container" id="levels-list"></div>
+    </div>
+
+    <div id="game-page" class="page">
+        <div class="game-header">
+            <button class="back-btn" onclick="tornaAlMenu()">← Menu</button>
+            <span id="display-category" style="color:var(--accent); font-weight: bold; text-transform: uppercase;"></span>
+        </div>
+        <div id="board"></div>
+        <div id="msg"></div>
+        <div id="keyboard"></div>
+    </div>
+
+    <script>
+        const databaseLivelli = [
+            { categoria: "PROVERBI", frase: "L'UNIONE FA LA FORZA" },
+            { categoria: "CUCINA", frase: "LASAGNE AL FORNO" },
+            { categoria: "CINEMA", frase: "IL SIGNORE DEGLI ANELLI" },
+            { categoria: "GEOGRAFIA", frase: "GRAN SASSO" },
+            { categoria: "MUSICA", frase: "NEL BLU DIPINTO DI BLU" },
+            { categoria: "ANIMALI", frase: "SQUALO BIANCO" }
+        ];
+
+        function filtraLivelli() {
+            const query = document.getElementById('search-bar').value.toLowerCase();
+            const list = document.getElementById('levels-list');
+            list.innerHTML = "";
+            
+            databaseLivelli.forEach((l, i) => {
+                if(l.categoria.toLowerCase().includes(query)) {
+                    const b = document.createElement('button');
+                    b.className = 'menu-btn';
+                    b.innerText = `LIV. : `;
+                    b.onclick = () => avviaGioco(i);
+                    list.appendChild(b);
+                }
+            });
+        }
+
+        function avviaGioco(i) {
+            const l = databaseLivelli[i];
+            document.getElementById('menu-page').classList.remove('active');
+            document.getElementById('game-page').classList.add('active');
+            document.getElementById('display-category').innerText = l.categoria;
+            document.getElementById('msg').innerText = "Seleziona una lettera";
+            
+            // Tabellone
+            const b = document.getElementById('board');
+            b.innerHTML = "";
+            l.frase.split(' ').forEach(p => {
+                const w = document.createElement('div');
+                w.className = 'word';
+                p.split('').forEach(char => {
+                    const c = document.createElement('div');
+                    c.className = 'cell';
+                    c.innerText = char;
+                    c.dataset.letter = char;
+                    w.appendChild(c);
+                });
+                b.appendChild(w);
+            });
+
+            // Tastiera
+            const k = document.getElementById('keyboard');
+            k.innerHTML = "";
+            "ABCDEFGHILMNOPQRSTUVZ".split('').forEach(lettra => {
+                const btn = document.createElement('button');
+                btn.className = 'key';
+                btn.innerText = lettra;
+                btn.onclick = () => {
+                    btn.disabled = true;
+                    let trovata = false;
+                    document.querySelectorAll('.cell').forEach(cell => {
+                        if(cell.dataset.letter === lettra) {
+                            cell.classList.add('revealed');
+                            trovata = true;
+                        }
+                    });
+                    if (document.querySelectorAll('.cell:not(.revealed)').length === 0) {
+                        document.getElementById('msg').innerText = "🏆 HAI VINTO!";
+                    }
+                };
+                k.appendChild(btn);
+            });
+        }
+
+        function tornaAlMenu() {
+            document.getElementById('game-page').classList.remove('active');
+            document.getElementById('menu-page').classList.add('active');
+        }
+
+        filtraLivelli();
+    </script>
+</body>
+</html>
