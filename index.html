@@ -4,93 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>La Ruota dei Livelli</title>
+    <title>La Ruota della Fortuna</title>
     <style>
         :root {
-            --bg-color: #004d40;
-            --cell-bg: #00695c;
-            --cell-active: #ffffff;
+            --bg-color: #1b4332;
             --accent: #ffeb3b;
-            --text-dark: #263238;
+            --text-dark: #1b4332;
         }
 
         body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0; background: var(--bg-color); color: white; overflow: hidden;
-            display: flex; flex-direction: column; height: 100vh;
+            font-family: -apple-system, system-ui, sans-serif; 
+            margin: 0; background: var(--bg-color); color: white; 
+            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
         }
 
-        /* Gestione Pagine */
-        .page { display: none; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: env(safe-area-inset-top) 20px 20px 20px; box-sizing: border-box; }
+        .page { display: none; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 20px; box-sizing: border-box; }
         .active { display: flex; }
 
-        /* MENU */
-        #search-bar {
-            width: 90%; max-width: 350px; padding: 15px; margin: 20px 0;
-            border-radius: 12px; border: none; font-size: 1rem; outline: none;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        h1 { color: var(--accent); margin-top: 40px; font-size: 2rem; text-align: center; }
+        
+        #search-bar { 
+            width: 90%; max-width: 350px; padding: 15px; margin: 20px 0; 
+            border-radius: 12px; border: none; font-size: 1rem; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
-        .levels-container { 
-            width: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
-            padding-bottom: 40px;
+        .levels-container { width: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 50px; }
+        
+        .menu-btn { 
+            width: 90%; max-width: 350px; padding: 20px; background: var(--accent); 
+            color: var(--text-dark); border: none; border-radius: 15px; 
+            font-size: 1.1rem; font-weight: bold; box-shadow: 0 4px #d4bc00;
+            text-transform: uppercase;
         }
 
-        .menu-btn {
-            width: 90%; max-width: 350px; padding: 20px; background: var(--accent);
-            color: var(--bg-color); border: none; border-radius: 15px;
-            font-size: 1.1rem; font-weight: bold; box-shadow: 0 4px #c4a700;
-            -webkit-tap-highlight-color: transparent;
-        }
+        .game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .back-btn { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 15px; border-radius: 8px; }
 
-        /* GIOCO */
-        .game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
-        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid white; color: white; padding: 8px 15px; border-radius: 8px; }
-
-        #board { 
-            display: flex; flex-wrap: wrap; justify-content: center; 
-            gap: 35px 15px; /* Spazio verticale tra righe e orizzontale tra parole */
-            width: 100%; margin: 30px 0; overflow-y: auto;
-        }
-
-        .word { display: flex; gap: 5px; white-space: nowrap; }
+        #board { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 30px; width: 100%; margin: 20px 0; }
+        .word { display: flex; gap: 4px; align-items: center; }
 
         .cell { 
-            width: 32px; height: 45px; background: var(--cell-bg); border: 2px solid #00332c;
+            width: 30px; height: 42px; background: white; border: 2px solid #081c15;
             display: flex; align-items: center; justify-content: center;
-            font-size: 24px; font-weight: bold; border-radius: 5px;
-            color: transparent; /* Nasconde la lettera inizialmente */
-            transition: background 0.3s, color 0.3s, transform 0.3s;
+            font-size: 22px; font-weight: bold; border-radius: 4px;
+            color: transparent; transition: all 0.3s;
         }
 
-        .cell.revealed { 
-            background: var(--cell-active) !important; 
-            color: var(--text-dark) !important; 
-            transform: scale(1.05);
-            border-color: #fff;
+        .cell.revealed { color: var(--text-dark) !important; background: var(--accent); }
+
+        /* Apostrofo senza casella */
+        .cell.apostrophe { 
+            background: transparent !important; border: none !important; 
+            color: white !important; width: auto; min-width: 10px; box-shadow: none !important;
         }
 
-        /* TASTIERA */
-        #keyboard { 
-            display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; 
-            width: 100%; max-width: 450px; margin-top: auto; padding-bottom: 20px;
-        }
+        #keyboard { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; max-width: 450px; margin-top: auto; padding-bottom: 30px; }
+        .key { padding: 15px 0; background: #e0e0e0; border: none; border-radius: 8px; font-weight: bold; color: var(--text-dark); font-size: 1rem; }
+        .key:disabled { opacity: 0.3; }
 
-        .key { 
-            padding: 15px 0; background: #cfd8dc; border: none; border-radius: 8px; 
-            font-weight: bold; color: var(--text-dark); font-size: 1.1rem;
-        }
-        .key:disabled { opacity: 0.3; background: #546e7a; color: white; }
-
-        #msg { height: 30px; margin-bottom: 10px; font-weight: bold; color: var(--accent); text-align: center; }
+        #msg { text-align: center; color: var(--accent); font-weight: bold; margin-bottom: 10px; }
     </style>
 </head>
 <body>
 
     <div id="menu-page" class="page active">
-        <h1 style="color: var(--accent); margin-top: 20px;">I MIEI LIVELLI</h1>
-        <input type="text" id="search-bar" placeholder="🔍 Cerca categoria..." onkeyup="filtraLivelli()">
+        <h1>I MIEI LIVELLI</h1>
+        <input type="text" id="search-bar" placeholder="🔍 Cerca categoria..." oninput="filtraLivelli()">
         <div class="levels-container" id="levels-list"></div>
     </div>
 
@@ -100,74 +80,76 @@
             <span id="display-category" style="color:var(--accent); font-weight: bold; text-transform: uppercase;"></span>
         </div>
         <div id="board"></div>
-        <div id="msg"></div>
+        <div id="msg">Indovina la frase!</div>
         <div id="keyboard"></div>
     </div>
 
     <script>
         const databaseLivelli = [
+            { categoria: "CINEMA", frase: "L'ULTIMO DEI MOICANI" },
+            { categoria: "CUCINA", frase: "L'IMPEPATA DI COZZE" },
+            { categoria: "GEOGRAFIA", frase: "L'ETNA" },
             { categoria: "PROVERBI", frase: "L'UNIONE FA LA FORZA" },
-            { categoria: "CUCINA", frase: "LASAGNE AL FORNO" },
-            { categoria: "CINEMA", frase: "IL SIGNORE DEGLI ANELLI" },
-            { categoria: "GEOGRAFIA", frase: "GRAN SASSO" },
-            { categoria: "MUSICA", frase: "NEL BLU DIPINTO DI BLU" },
-            { categoria: "ANIMALI", frase: "SQUALO BIANCO" }
+            { categoria: "CITTÀ", frase: "L'AQUILA" },
+            { categoria: "STORIA", frase: "L'ANTICA ROMA" }
         ];
 
         function filtraLivelli() {
-            const query = document.getElementById('search-bar').value.toLowerCase();
+            const query = document.getElementById('search-bar').value.toUpperCase();
             const list = document.getElementById('levels-list');
             list.innerHTML = "";
             
-            databaseLivelli.forEach((l, i) => {
-                if(l.categoria.toLowerCase().includes(query)) {
-                    const b = document.createElement('button');
-                    b.className = 'menu-btn';
-                    b.innerText = `LIV. : `;
-                    b.onclick = () => avviaGioco(i);
-                    list.appendChild(b);
+            databaseLivelli.forEach((livelloSingolo, i) => {
+                if (livelloSingolo.categoria.includes(query)) {
+                    const btn = document.createElement('button');
+                    btn.className = 'menu-btn';
+                    // CORREZIONE: Uso 'livelloSingolo.categoria' che esiste sicuramente
+                    btn.innerText = "LIV. " + (i + 1) + ": " + livelloSingolo.categoria;
+                    btn.onclick = function() { avviaGioco(i); };
+                    list.appendChild(btn);
                 }
             });
         }
 
         function avviaGioco(i) {
-            const l = databaseLivelli[i];
+            const dati = databaseLivelli[i];
             document.getElementById('menu-page').classList.remove('active');
             document.getElementById('game-page').classList.add('active');
-            document.getElementById('display-category').innerText = l.categoria;
-            document.getElementById('msg').innerText = "Seleziona una lettera";
+            document.getElementById('display-category').innerText = dati.categoria;
+            document.getElementById('msg').innerText = "Indovina la frase!";
             
-            // Tabellone
             const b = document.getElementById('board');
             b.innerHTML = "";
-            l.frase.split(' ').forEach(p => {
+
+            dati.frase.split(' ').forEach(parola => {
                 const w = document.createElement('div');
                 w.className = 'word';
-                p.split('').forEach(char => {
+                parola.split('').forEach(char => {
                     const c = document.createElement('div');
                     c.className = 'cell';
                     c.innerText = char;
                     c.dataset.letter = char;
+
+                    if (char === "'") {
+                        c.classList.add('apostrophe');
+                        c.classList.add('revealed');
+                    }
+                    
                     w.appendChild(c);
                 });
                 b.appendChild(w);
             });
 
-            // Tastiera
             const k = document.getElementById('keyboard');
             k.innerHTML = "";
             "ABCDEFGHILMNOPQRSTUVZ".split('').forEach(lettra => {
                 const btn = document.createElement('button');
                 btn.className = 'key';
                 btn.innerText = lettra;
-                btn.onclick = () => {
-                    btn.disabled = true;
-                    let trovata = false;
+                btn.onclick = function() {
+                    this.disabled = true;
                     document.querySelectorAll('.cell').forEach(cell => {
-                        if(cell.dataset.letter === lettra) {
-                            cell.classList.add('revealed');
-                            trovata = true;
-                        }
+                        if(cell.dataset.letter === lettra) cell.classList.add('revealed');
                     });
                     if (document.querySelectorAll('.cell:not(.revealed)').length === 0) {
                         document.getElementById('msg').innerText = "🏆 HAI VINTO!";
@@ -180,8 +162,11 @@
         function tornaAlMenu() {
             document.getElementById('game-page').classList.remove('active');
             document.getElementById('menu-page').classList.add('active');
+            document.getElementById('search-bar').value = "";
+            filtraLivelli();
         }
 
+        // Avvio iniziale
         filtraLivelli();
     </script>
 </body>
